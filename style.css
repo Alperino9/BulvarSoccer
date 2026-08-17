@@ -1,0 +1,1097 @@
+/* Bulvar Soccer - Ana Tasarım & Stil Dosyası */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Rajdhani:wght@600;700;800&display=swap');
+
+:root {
+    --primary-orange: #FF6B00;
+    --primary-orange-dark: #E65100;
+    --primary-orange-glow: rgba(255, 107, 0, 0.4);
+    --white: #FFFFFF;
+    --bg-dark: #0f1217;
+    --bg-card: rgba(23, 27, 34, 0.9);
+    --bg-card-border: rgba(255, 255, 255, 0.12);
+    --danger-red: #FF3366;
+    --gold: #FFD700;
+    --font-main: 'Outfit', sans-serif;
+    --font-heading: 'Rajdhani', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    font-family: var(--font-main);
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    color: var(--white);
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Ana Oyun Taşıyıcısı */
+#game-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    max-height: 960px;
+    background: #0a0c10;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+@media (min-width: 521px) {
+    #game-wrapper {
+        border-radius: 20px;
+        border: 2px solid var(--bg-card-border);
+        height: 96vh;
+    }
+}
+
+/* Canvas Sahnesi */
+#game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #1e5a1b;
+}
+
+/* ================= RESMİ BULVAR SOCCER LOGOSU ================= */
+.official-logo-container {
+    width: 100%;
+    max-width: 290px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+}
+
+.bulvar-logo-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 4px 14px rgba(255, 107, 0, 0.35));
+}
+
+/* ================= HUD (Üst Göstergeler) ================= */
+#hud-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: linear-gradient(to bottom, rgba(10, 12, 16, 0.92) 0%, rgba(10, 12, 16, 0.6) 70%, transparent 100%);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.hud-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: auto;
+}
+
+.score-badge {
+    background: rgba(20, 24, 32, 0.85);
+    border: 1px solid rgba(255, 107, 0, 0.5);
+    border-radius: 12px;
+    padding: 4px 12px;
+    display: flex;
+    flex-direction: column;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.score-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: #ff9800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.score-num {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 0.5px;
+}
+
+.combo-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.combo-badge {
+    background: linear-gradient(135deg, #FF6B00, #FF0055);
+    color: #FFFFFF;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 15px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(255, 107, 0, 0.6);
+    display: none;
+}
+
+.combo-badge.active {
+    display: inline-block;
+    animation: comboPulse 0.35s infinite alternate;
+}
+
+@keyframes comboPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.12); }
+}
+
+.hud-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.hud-icon-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--white);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s, transform 0.1s;
+}
+
+.hud-icon-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 107, 0, 0.3);
+}
+
+/* Seviye & İlerleme Çubuğu */
+.level-progress-card {
+    background: rgba(18, 22, 30, 0.85);
+    border: 1px solid var(--bg-card-border);
+    border-radius: 10px;
+    padding: 5px 10px;
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.level-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+}
+
+.current-tier-tag {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+.next-tier-tag {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FF6B00, #FFD700);
+    border-radius: 6px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+/* ================= SADECE BUTONLAR & OK TUŞLARI KONTROL PANELİ ================= */
+#controls-panel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 12px 14px 12px;
+    background: linear-gradient(to top, rgba(10, 12, 16, 0.96) 0%, rgba(10, 12, 16, 0.8) 75%, transparent 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 15;
+    pointer-events: auto;
+}
+
+/* Sol Taraf: Yön Butonları (D-Pad) */
+.dpad-container {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+}
+
+.ctrl-btn {
+    background: rgba(26, 32, 44, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    color: var(--white);
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(10, 12, 16, 0.9), 0 6px 12px rgba(0, 0, 0, 0.4);
+    transition: all 0.08s ease;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ctrl-btn:active, .ctrl-btn.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(10, 12, 16, 0.9);
+    background: rgba(255, 107, 0, 0.35);
+    border-color: var(--primary-orange);
+}
+
+.btn-up { grid-column: 2; grid-row: 1; height: 48px; }
+.btn-left { grid-column: 1; grid-row: 2; height: 48px; }
+.btn-down { grid-column: 2; grid-row: 2; height: 48px; }
+.btn-right { grid-column: 3; grid-row: 2; height: 48px; }
+
+.btn-label {
+    font-size: 8px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 1px;
+}
+
+/* Sağ Taraf: Aksiyon Butonları */
+.action-buttons-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+}
+
+.action-row {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-action {
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.6), 0 6px 14px rgba(0, 0, 0, 0.4);
+    transition: all 0.08s ease;
+    border: 2px solid transparent;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-action:active, .btn-action.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.btn-calim {
+    background: linear-gradient(135deg, #FF7A00, #E65100);
+    border-color: #FFA726;
+    color: #FFFFFF;
+    min-width: 115px;
+    justify-content: space-between;
+}
+
+.btn-rainbow {
+    background: linear-gradient(135deg, #7928CA, #FF0080, #FF8A00);
+    border-color: #FF80BF;
+    color: #FFFFFF;
+    min-width: 125px;
+    justify-content: space-between;
+}
+
+.btn-sprint {
+    background: rgba(30, 38, 52, 0.95);
+    border-color: #4CAF50;
+    color: #4CAF50;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.btn-sprint.pressed {
+    background: #4CAF50;
+    color: #FFFFFF;
+}
+
+.btn-action-pts {
+    font-size: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+/* ================= MODAL VE EKRANLAR ================= */
+.modal-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 12, 16, 0.97);
+    backdrop-filter: blur(14px);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+    overflow-y: auto;
+}
+
+.modal-screen.hidden {
+    display: none;
+    opacity: 0;
+}
+
+.creator-heading, .main-menu-title {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 900;
+    color: #FFFFFF;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+}
+
+.creator-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 12px;
+}
+
+/* ================= OYUNCU ÖZELLEŞTİRME KARTI ================= */
+.player-customizer-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.customizer-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.preview-box {
+    width: 84px;
+    height: 84px;
+    background: radial-gradient(circle, #2a5a27 0%, #153813 100%);
+    border: 2px solid var(--primary-orange);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.name-num-inputs {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.input-group.num-group {
+    width: 60px;
+    flex: none;
+}
+
+.input-group label {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--primary-orange);
+    letter-spacing: 0.5px;
+}
+
+.cust-input-text, .cust-input-num {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF;
+    outline: none;
+}
+
+.cust-input-text:focus, .cust-input-num:focus {
+    border-color: var(--primary-orange);
+}
+
+.customizer-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.cust-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cust-row-label {
+    font-size: 11px;
+    font-weight: 700;
+    width: 54px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.color-options {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex: 1;
+}
+
+.color-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.2s;
+}
+
+.color-dot.active {
+    transform: scale(1.18);
+    border-color: #FFFFFF;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.cust-select {
+    background: #1e2430;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    outline: none;
+    flex: 1;
+}
+
+.btn-random-cust {
+    background: rgba(255, 107, 0, 0.2);
+    border: 1px solid var(--primary-orange);
+    color: #FFB300;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* ================= AKTİF OYUNCU PROFİL KARTI (ANA MENÜ) ================= */
+.active-player-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--primary-orange);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(255, 107, 0, 0.25);
+}
+
+.player-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.card-avatar-box {
+    width: 64px;
+    height: 64px;
+    background: radial-gradient(circle, #2a5a27 0%, #153813 100%);
+    border: 2px solid #FFFFFF;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.player-card-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.card-player-name {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 900;
+    color: #FFFFFF;
+}
+
+.player-stats-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.stat-num {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 800;
+    color: #FFB300;
+}
+
+.stat-label {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.controls-hint-badge {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.8);
+    text-align: center;
+    max-width: 380px;
+}
+
+/* Menü Butonları */
+.menu-buttons-group {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-primary-glow {
+    width: 100%;
+    background: linear-gradient(135deg, #FF6B00, #FF9100);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 107, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-primary-glow:active {
+    transform: scale(0.97);
+}
+
+.btn-secondary-group {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn-secondary-outline {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-secondary-outline:hover, .btn-secondary-outline:active {
+    background: rgba(255, 107, 0, 0.2);
+    border-color: var(--primary-orange);
+}
+
+/* Tehlike / Hesabı Sil Butonları */
+.btn-danger-outline {
+    width: 100%;
+    background: rgba(255, 51, 102, 0.08);
+    border: 1px solid rgba(255, 51, 102, 0.35);
+    border-radius: 10px;
+    padding: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #FF527B;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-danger-outline:hover, .btn-danger-outline:active {
+    background: rgba(255, 51, 102, 0.25);
+    border-color: #FF3366;
+    color: #FFFFFF;
+}
+
+.btn-danger-solid {
+    width: 100%;
+    background: linear-gradient(135deg, #FF3366, #D81B60);
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 51, 102, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-danger-solid:active {
+    transform: scale(0.97);
+}
+
+.danger-icon-badge {
+    font-size: 40px;
+    margin-bottom: 6px;
+}
+
+/* ================= LİDERLİK TABLOSU MODAL ================= */
+.leaderboard-modal-content {
+    width: 100%;
+    max-width: 420px;
+    height: 85%;
+    background: #141820;
+    border: 1px solid var(--bg-card-border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #1C212B, #141820);
+    border-bottom: 1px solid var(--bg-card-border);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-close-modal {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.leaderboard-sub-bar {
+    padding: 6px 14px;
+    background: rgba(255, 107, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 107, 0, 0.2);
+    font-size: 10px;
+    color: #FFB300;
+    font-weight: 600;
+}
+
+.leaderboard-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.leaderboard-row {
+    background: rgba(26, 32, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.leaderboard-row.top-1 {
+    background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(26, 32, 42, 0.8));
+    border-color: rgba(255, 215, 0, 0.5);
+}
+
+.col-rank {
+    width: 32px;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 14px;
+    text-align: center;
+}
+
+.col-avatar {
+    width: 30px;
+    display: flex;
+    justify-content: center;
+}
+
+.mini-player-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.mini-jersey {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mini-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 900;
+    color: #FFFFFF;
+}
+
+.col-player {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.player-name {
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-date {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.col-tier {
+    display: flex;
+    align-items: center;
+}
+
+.tier-pill {
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.col-score {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.score-value {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary-orange);
+}
+
+.score-unit {
+    font-size: 8px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 700;
+}
+
+/* Rütbe Rozet Renkleri */
+.rank-sampiyon { background: rgba(255, 215, 0, 0.25); color: #FFD700; border: 1px solid #FFD700; }
+.rank-lider { background: rgba(255, 69, 0, 0.25); color: #FF4500; border: 1px solid #FF4500; }
+.rank-efsane { background: rgba(156, 39, 176, 0.25); color: #BA68C8; border: 1px solid #BA68C8; }
+.rank-seckin { background: rgba(0, 188, 212, 0.25); color: #4DD0E1; border: 1px solid #4DD0E1; }
+.rank-ustat { background: rgba(63, 81, 181, 0.25); color: #7986CB; border: 1px solid #7986CB; }
+.rank-usta { background: rgba(76, 175, 80, 0.25); color: #81C784; border: 1px solid #81C784; }
+.rank-kalfa { background: rgba(139, 195, 74, 0.25); color: #AED581; border: 1px solid #AED581; }
+.rank-cirak { background: rgba(205, 127, 50, 0.25); color: #D7CCC8; border: 1px solid #CD7F32; }
+.rank-acemi { background: rgba(158, 158, 158, 0.25); color: #E0E0E0; border: 1px solid #9E9E9E; }
+.rank-caylak { background: rgba(121, 85, 72, 0.25); color: #BCAAA4; border: 1px solid #795548; }
+
+/* ================= OYUN SONU EKRANI ================= */
+.gameover-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-card);
+    border: 1px solid var(--bg-card-border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+}
+
+.gameover-title {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 900;
+    color: #FF3366;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+}
+
+.gameover-reason {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 10px;
+}
+
+.final-score-display {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--primary-orange);
+    border-radius: 12px;
+    padding: 8px 18px;
+    margin-bottom: 8px;
+    width: 100%;
+}
+
+.final-score-val {
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--primary-orange);
+    line-height: 1;
+}
+
+.career-update-box {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.career-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.career-label {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 700;
+}
+
+.career-val {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 800;
+    color: #00E676;
+}
+
+.final-tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 16px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-val {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 800;
+    color: #FFFFFF;
+}
+
+.stat-lbl {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Seviye Atlama Duyuru Efekti */
+#level-up-banner {
+    position: absolute;
+    top: 30%;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 107, 0, 0.95) 20%, rgba(255, 215, 0, 0.95) 50%, rgba(255, 107, 0, 0.95) 80%, transparent 100%);
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    z-index: 40;
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+}
+
+#level-up-banner.show {
+    transform: scale(1);
+}
+
+.levelup-tag {
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 800;
+    color: #111;
+    letter-spacing: 2px;
+}
+
+.levelup-tier-name {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.empty-leaderboard {
+    text-align: center;
+    padding: 24px 10px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.empty-icon {
+    font-size: 34px;
+    margin-bottom: 6px;
+}

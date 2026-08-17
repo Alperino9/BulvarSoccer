@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bulvar Soccer - Futbol Çalım Oyunu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- Canvas Sahnesi -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- ÜST HUD (Skor, Kombo, Seviye Çubuğu) -->
+        <div id="hud-overlay">
+            <div class="hud-top-row">
+                <div class="score-badge">
+                    <span class="score-label">MAÇ PUANI</span>
+                    <span id="hud-score-num" class="score-num">0</span>
+                </div>
+
+                <div class="combo-container">
+                    <span id="hud-combo-badge" class="combo-badge">🔥 x2 KOMBO</span>
+                </div>
+
+                <div class="hud-actions">
+                    <button id="btn-toggle-sound" class="hud-icon-btn" title="Sesi Aç/Kapat">🔊</button>
+                    <button id="btn-quit-to-menu" class="hud-icon-btn" title="Menüye Dön">🏠</button>
+                </div>
+            </div>
+
+            <!-- Seviye İlerleme Çubuğu (Kariyer Toplam Puanına Göre) -->
+            <div class="level-progress-card">
+                <div class="level-info-row">
+                    <span id="current-tier-display" class="current-tier-tag">
+                        <span>🌱</span> <span>Çaylak</span>
+                    </span>
+                    <span id="next-tier-display" class="next-tier-tag">Toplam: 0 Puan</span>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-bar-fill" class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEVİYE ATLAMA ANLIK DUYURU BANNERI -->
+        <div id="level-up-banner">
+            <span class="levelup-tag">RÜTBE ATLANDI!</span>
+            <span id="levelup-name" class="levelup-tier-name">🏆 KALFA</span>
+        </div>
+
+        <!-- SADECE BUTONLARLA VE OK TUŞLARIYLA KONTROL PANELİ -->
+        <div id="controls-panel">
+            <!-- Sol: Yön Butonları (D-PAD) -->
+            <div class="dpad-container">
+                <button id="btn-up" class="ctrl-btn btn-up" title="İleri (▲ veya W)">
+                    <span>▲</span>
+                    <span class="btn-label">İLERİ</span>
+                </button>
+                <button id="btn-left" class="ctrl-btn btn-left" title="Sol (◀ veya A)">
+                    <span>◀</span>
+                    <span class="btn-label">SOL</span>
+                </button>
+                <button id="btn-down" class="ctrl-btn btn-down" title="Geri (▼ veya S)">
+                    <span>▼</span>
+                    <span class="btn-label">GERİ</span>
+                </button>
+                <button id="btn-right" class="ctrl-btn btn-right" title="Sağ (▶ veya D)">
+                    <span>▶</span>
+                    <span class="btn-label">SAĞ</span>
+                </button>
+            </div>
+
+            <!-- Sağ: Aksiyon Butonları (Çalım, Gökkuşağı, Depar) -->
+            <div class="action-buttons-container">
+                <div class="action-row">
+                    <button id="btn-sprint" class="btn-action btn-sprint" title="Hızlı Koşu (Shift)">
+                        <span>⚡ DEPAR</span>
+                    </button>
+                </div>
+
+                <div class="action-row">
+                    <button id="btn-calim" class="btn-action btn-calim" title="Standart Çalım (Tıkla veya Space)">
+                        <span>⭐ ÇALIM</span>
+                        <span class="btn-action-pts">+10</span>
+                    </button>
+
+                    <button id="btn-rainbow" class="btn-action btn-rainbow" title="Gökkuşağı Aşırtma Çalımı (Tıkla veya E)">
+                        <span>🌈 GÖKKUŞAĞI</span>
+                        <span class="btn-action-pts">+20</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. KARAKTER OLUŞTURMA / DÜZENLEME EKRANI -->
+        <div id="character-creator-modal" class="modal-screen">
+            <!-- Resmi Bulvar Soccer Logosu -->
+            <div class="official-logo-container" id="creator-logo-target"></div>
+            
+            <h2 class="creator-heading">KARAKTER OLUŞTUR</h2>
+            <p class="creator-sub">Oyuncunu tasarla, cihazına kaydet ve efsane ol!</p>
+
+            <!-- Oyuncu Özelleştirme Kartı -->
+            <div class="player-customizer-card">
+                <div class="customizer-header">
+                    <div class="preview-box">
+                        <canvas id="avatar-preview-canvas" width="84" height="84"></canvas>
+                    </div>
+                    <div class="name-num-inputs">
+                        <div class="input-group">
+                            <label>OYUNCU ADI</label>
+                            <input type="text" id="cust-name" class="cust-input-text" maxlength="16" placeholder="Adınızı yazın...">
+                        </div>
+                        <div class="input-group num-group">
+                            <label>NUMARA</label>
+                            <input type="number" id="cust-number" class="cust-input-num" min="1" max="99" value="10">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seçenekler -->
+                <div class="customizer-tabs">
+                    <!-- Ten Rengi -->
+                    <div class="cust-row">
+                        <span class="cust-row-label">Ten:</span>
+                        <div class="color-options" id="skin-options">
+                            <div class="color-dot active" data-color="#F5C6A5" style="background:#F5C6A5;" title="Buğday"></div>
+                            <div class="color-dot" data-color="#FFE0BD" style="background:#FFE0BD;" title="Açık"></div>
+                            <div class="color-dot" data-color="#D8A070" style="background:#D8A070;" title="Bronz"></div>
+                            <div class="color-dot" data-color="#8D5524" style="background:#8D5524;" title="Koyu"></div>
+                        </div>
+                    </div>
+
+                    <!-- Saç Stili & Rengi -->
+                    <div class="cust-row">
+                        <span class="cust-row-label">Saç:</span>
+                        <div class="color-options" id="hair-color-options">
+                            <div class="color-dot active" data-color="#1a1a1a" style="background:#1a1a1a;"></div>
+                            <div class="color-dot" data-color="#4a3728" style="background:#4a3728;"></div>
+                            <div class="color-dot" data-color="#F4D03F" style="background:#F4D03F;"></div>
+                            <div class="color-dot" data-color="#C0392B" style="background:#C0392B;"></div>
+                            <div class="color-dot" data-color="#00BCD4" style="background:#00BCD4;"></div>
+                        </div>
+                        <select id="cust-hair-style" class="cust-select">
+                            <option value="slick">Düz</option>
+                            <option value="mohawk">Mohawk</option>
+                            <option value="afro">Afro</option>
+                            <option value="short">Kısa</option>
+                        </select>
+                    </div>
+
+                    <!-- Forma Deseni -->
+                    <div class="cust-row">
+                        <span class="cust-row-label">Forma:</span>
+                        <select id="cust-kit-style" class="cust-select">
+                            <option value="bulvar-classic">🟧 Bulvar Klasik (Turuncu-Beyaz)</option>
+                            <option value="bulvar-black">⬛ Bulvar Gece (Siyah-Turuncu)</option>
+                            <option value="bulvar-gold">🟨 Şampiyonluk Altını</option>
+                            <option value="bulvar-fire">🔥 Alev Kırmızı</option>
+                        </select>
+                    </div>
+
+                    <!-- Krampon Rengi -->
+                    <div class="cust-row">
+                        <span class="cust-row-label">Krampon:</span>
+                        <div class="color-options" id="boot-options">
+                            <div class="color-dot active" data-color="#00E676" style="background:#00E676;" title="Neon Yeşil"></div>
+                            <div class="color-dot" data-color="#FFD700" style="background:#FFD700;" title="Altın"></div>
+                            <div class="color-dot" data-color="#FF6B00" style="background:#FF6B00;" title="Turuncu"></div>
+                            <div class="color-dot" data-color="#2979FF" style="background:#2979FF;" title="Mavi"></div>
+                        </div>
+                        <button id="btn-random-player" class="btn-random-cust" title="Rastgele Karakter">🎲 Rastgele</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kaydet Butonu -->
+            <div class="menu-buttons-group">
+                <button id="btn-save-character" class="btn-primary-glow">
+                    <span>💾</span> <span>KAYDET & MENÜYE GEÇ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. ANA MENÜ EKRANI -->
+        <div id="main-menu-modal" class="modal-screen hidden">
+            <!-- Resmi Bulvar Soccer Logosu -->
+            <div class="official-logo-container" id="menu-logo-target"></div>
+
+            <!-- Aktif Oyuncu Profil Kartı -->
+            <div class="active-player-card">
+                <div class="player-card-top">
+                    <div class="card-avatar-box">
+                        <canvas id="menu-avatar-canvas" width="64" height="64"></canvas>
+                    </div>
+                    <div class="player-card-info">
+                        <div class="card-player-name" id="menu-player-name">#10 Alperino</div>
+                        <div id="menu-player-tier" class="tier-pill rank-caylak">
+                            <span>🌱</span> <span>Çaylak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="player-stats-mini-grid">
+                    <div class="stat-box">
+                        <span class="stat-num" id="menu-total-score">0</span>
+                        <span class="stat-label">Toplam Puan</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="menu-total-matches">0</span>
+                        <span class="stat-label">Oynanan Maç</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="menu-total-calim">0</span>
+                        <span class="stat-label">Toplam Çalım</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menü Butonları -->
+            <div class="menu-buttons-group">
+                <button id="btn-start-match" class="btn-primary-glow">
+                    <span>⚽</span> <span>MAÇA BAŞLA</span>
+                </button>
+
+                <button id="btn-edit-character" class="btn-secondary-outline">
+                    <span>🎨</span> <span>KARAKTERİ DÜZENLE</span>
+                </button>
+
+                <div class="btn-secondary-group">
+                    <button id="btn-open-leaderboard" class="btn-secondary-outline">
+                        <span>🏆</span> <span>LİDERLİK TABLOSU</span>
+                    </button>
+                    <button id="btn-open-ranks-info" class="btn-secondary-outline">
+                        <span>🎖️</span> <span>RÜTBELER</span>
+                    </button>
+                </div>
+
+                <!-- HESABI SİL TUŞU -->
+                <button id="btn-delete-account-prompt" class="btn-danger-outline">
+                    <span>🗑️</span> <span>HESABI SİL</span>
+                </button>
+            </div>
+
+            <div class="controls-hint-badge">
+                <span>💻 PC: Ok Tuşları veya WASD ile hareket et, Çalım ve Gökkuşağı için butonlara tıkla!</span>
+            </div>
+        </div>
+
+        <!-- 3. HESAP SİLME ONAY MODALI -->
+        <div id="confirm-delete-modal" class="modal-screen hidden">
+            <div class="gameover-card">
+                <div class="danger-icon-badge">⚠️</div>
+                <h2 class="gameover-title" style="color:#FF3366;">HESABI SİL</h2>
+                <p class="gameover-reason">Mevcut oyuncu profilini, toplam puanlarını ve tüm kayıtlarını cihazından silmek istediğine emin misin?</p>
+
+                <div class="menu-buttons-group" style="margin-top: 10px;">
+                    <button id="btn-confirm-delete-yes" class="btn-danger-solid">
+                        <span>🗑️</span> <span>EVET, HESABI SİL</span>
+                    </button>
+                    <button id="btn-confirm-delete-cancel" class="btn-secondary-outline">
+                        <span>✕</span> <span>VAZGEÇ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. OYUN SONU EKRANI -->
+        <div id="gameover-modal" class="modal-screen hidden">
+            <div class="gameover-card">
+                <h2 class="gameover-title">MAÇ BİTTİ</h2>
+                <p id="gameover-reason-text" class="gameover-reason">Defans topu kaptı!</p>
+
+                <!-- Maçta Kazanılan Puan -->
+                <div class="final-score-display">
+                    <span class="score-label">KAZANILAN PUAN</span>
+                    <div id="final-score-value" class="final-score-val">+0</div>
+                </div>
+
+                <!-- Güncel Kariyer Toplam Puanı ve Rütbe -->
+                <div class="career-update-box">
+                    <div class="career-row">
+                        <span class="career-label">YENİ TOPLAM PUAN:</span>
+                        <span id="career-total-val" class="career-val">0 PTS</span>
+                    </div>
+                    <div id="final-tier-pill" class="final-tier-badge rank-caylak">
+                        <span>🌱</span> <span>Çaylak</span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span id="stat-calim-count" class="stat-val">0</span>
+                        <span class="stat-lbl">Çalım (+10)</span>
+                    </div>
+                    <div class="stat-item">
+                        <span id="stat-rainbow-count" class="stat-val">0</span>
+                        <span class="stat-lbl">Gökkuşağı (+20)</span>
+                    </div>
+                    <div class="stat-item">
+                        <span id="stat-max-combo" class="stat-val">x1</span>
+                        <span class="stat-lbl">Maks Kombo</span>
+                    </div>
+                </div>
+
+                <div class="menu-buttons-group">
+                    <button id="btn-restart-game" class="btn-primary-glow">
+                        <span>🔄</span> <span>TEKRAR OYNA</span>
+                    </button>
+                    <button id="btn-back-to-main-menu" class="btn-secondary-outline">
+                        <span>🏠</span> <span>ANA MENÜYE DÖN</span>
+                    </button>
+                    <button id="btn-gameover-leaderboard" class="btn-secondary-outline">
+                        <span>🏆</span> <span>LİDERLİK SIRALAMASI</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. GERÇEK ZAMANLI TOPLAM PUAN LİDERLİK TABLOSU MODALI -->
+        <div id="leaderboard-modal" class="modal-screen hidden">
+            <div class="leaderboard-modal-content">
+                <div class="modal-header">
+                    <h2><span>🏆</span> <span>Liderlik Tablosu</span></h2>
+                    <button id="btn-close-leaderboard" class="btn-close-modal">✕</button>
+                </div>
+
+                <div class="leaderboard-sub-bar">
+                    <span>⚡ Oyuncuların Toplam Kariyer Puanına Göre Sıralanmıştır</span>
+                </div>
+
+                <div id="leaderboard-list" class="leaderboard-scroll-area">
+                    <!-- Skorlar JavaScript ile dinamik render edilir -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. RÜTBE LİSTESİ BİLGİ MODALI -->
+        <div id="ranks-modal" class="modal-screen hidden">
+            <div class="leaderboard-modal-content">
+                <div class="modal-header">
+                    <h2><span>🎖️</span> <span>Seviye & Rütbe Rehberi</span></h2>
+                    <button id="btn-close-ranks" class="btn-close-modal">✕</button>
+                </div>
+
+                <div class="leaderboard-scroll-area">
+                    <div class="leaderboard-row">
+                        <div class="col-rank">🌱</div>
+                        <div class="col-player">
+                            <span class="player-name">Çaylak</span>
+                            <span class="player-date">0 - 999 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">🥈</div>
+                        <div class="col-player">
+                            <span class="player-name">Acemi</span>
+                            <span class="player-date">1.000 - 2.499 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">🥉</div>
+                        <div class="col-player">
+                            <span class="player-name">Çırak</span>
+                            <span class="player-date">2.500 - 4.999 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">🛡️</div>
+                        <div class="col-player">
+                            <span class="player-name">Kalfa</span>
+                            <span class="player-date">5.000 - 8.499 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">🎖️</div>
+                        <div class="col-player">
+                            <span class="player-name">Usta</span>
+                            <span class="player-date">8.500 - 12.999 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">⚡</div>
+                        <div class="col-player">
+                            <span class="player-name">Üstat</span>
+                            <span class="player-date">13.000 - 18.999 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">💎</div>
+                        <div class="col-player">
+                            <span class="player-name">Seçkin</span>
+                            <span class="player-date">19.000 - 26.999 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">⭐</div>
+                        <div class="col-player">
+                            <span class="player-name">Efsane</span>
+                            <span class="player-date">27.000 - 36.999 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row">
+                        <div class="col-rank">🔥</div>
+                        <div class="col-player">
+                            <span class="player-name">Lider</span>
+                            <span class="player-date">37.000 - 49.999 Toplam Puan</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-row top-1">
+                        <div class="col-rank">👑</div>
+                        <div class="col-player">
+                            <span class="player-name" style="color:#FFD700;">Şampiyon</span>
+                            <span class="player-date">50.000+ Toplam Puan (Aura & Efektler)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scriptler -->
+    <script src="assets.js"></script>
+    <script src="sound.js"></script>
+    <script src="leaderboard.js"></script>
+    <script src="game.js"></script>
+
+    <script>
+        // Resmi Logoları Yükle
+        document.addEventListener('DOMContentLoaded', () => {
+            const creatorLogo = document.getElementById('creator-logo-target');
+            const menuLogo = document.getElementById('menu-logo-target');
+            if (creatorLogo && window.ASSETS) {
+                creatorLogo.innerHTML = window.ASSETS.officialLogoSVG;
+            }
+            if (menuLogo && window.ASSETS) {
+                menuLogo.innerHTML = window.ASSETS.officialLogoSVG;
+            }
+        });
+    </script>
+</body>
+</html>
